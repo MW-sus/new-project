@@ -1,0 +1,78 @@
+{% extends 'base.html' %} 
+{% block title %}
+    Room type rates · Blue Hill Hotel
+{%endblock %} 
+{% block content %}
+<div class="page-header">
+  <div>
+    <p class="eyebrow">Room pricing</p>
+    <h1>Room type rates</h1>
+    <p class="subheading">
+      Set one nightly rate for every room of the same type.
+    </p>
+  </div>
+  <a class="secondary-btn small-btn" href="{% url 'reception' %}"><i class="fa fa-arrow-left"></i> Back to rooms</a >
+</div>
+<div class="split-layout room-type-layout">
+  <section class="panel">
+    <div class="panel-header">
+      <div>
+        <p class="eyebrow">New category</p>
+        <h2>Add room type</h2>
+      </div>
+    </div>
+    <form method="post" class="hotel-form">
+      {% csrf_token %}{{ form.as_p }}<button class="primary-btn" type="submit">
+        Add type
+      </button>
+    </form>
+  </section>
+  <section class="panel">
+    <div class="panel-header">
+      <div>
+        <p class="eyebrow">Shared prices</p>
+        <h2>Existing room types</h2>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Room type</th>
+            <th>Rooms</th>
+            <th class="text-left">Rate per night</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for room_type, type_form in existing_type_forms %}
+          <tr>
+            <td><strong>{{ room_type.name }}</strong></td>
+            <td>{{ room_type.rooms.count }}</td>
+            <td colspan="2">
+              <form method="post" class="type-rate-form">
+                {% csrf_token %}<input
+                  type="hidden"
+                  name="room_type_id"
+                  value="{{ room_type.pk }}"
+                />
+                <div>
+                  {{ type_form.price_per_night }}{{ type_form.price_per_night.errors }}
+                </div>
+                <button class="small-btn" type="submit">Save rate</button>
+              </form>
+            </td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="4" class="empty-state">
+              No room types have been added.
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+{% endblock %}

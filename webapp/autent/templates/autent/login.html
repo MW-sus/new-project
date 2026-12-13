@@ -1,0 +1,37 @@
+{% extends 'autent/base.html' %}
+{% block title %}
+    Log In
+{% endblock %}
+{% block content %}
+    
+        <form method="POST">
+            {% csrf_token %}
+            <fieldset>
+                <div class="legend">
+                    <legend>
+                       <h1>LOG IN NOW</h1>
+                    </legend>
+                </div>
+                <label for="id_username">Username</label>
+                <br>
+                {{ form.username }}
+                <br>
+                
+                <label for="id_password1">Password</label>
+                <br>
+                <div class="input-field-box relative">
+                    {{ form.password }}
+                    <button  type="button" class="toggle-password" aria-label="Show password" aria-pressed="false">
+                        <i class="fa fa-eye-slash absolute toggle-btn"></i>
+                    </button>
+                </div>
+                
+                
+            </fieldset>
+            <div>
+                <button class="button mb-2 bg-slate-600 hover:scale-[1.05] transition-all shadow-2xl hover:shadow-slate-600 outline-0 focus:outline-1 focus:outline-blue-300 focus:outline-offset-1">Sign In</button>
+            </div>
+        </form>
+        Don't have an account yet? <a href="{% url 'signup' %}" class="text-slate-600 underline">Create an Account</a>
+    
+{% endblock %}

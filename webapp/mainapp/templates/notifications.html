@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% block title %}Notifications · Blue Hill Hotel{% endblock %}
+{% block content %}
+<div class="page-header"><div><p class="eyebrow">Management activity</p><h1>Change notifications</h1><p class="subheading">Recent updates, with the staff member who made each change.</p></div>
+    {% if unread_notification_count %}<form method="post">{% csrf_token %}<input type="hidden" name="action" value="mark_all_read"><button class="secondary-btn" type="submit"><i class="fa fa-check-double"></i> Mark all read</button></form>{% endif %}
+</div>
+<section class="panel notification-panel">
+    {% for notification in notifications %}
+    <article class="notification-row {% if not notification.is_read %}notification-unread{% endif %}">
+        <span class="notification-icon"><i class="fa fa-bell"></i></span>
+        <div class="notification-content">
+            <div class="notification-title"><strong>{{ notification.summary }}</strong>{% if not notification.is_read %}<span class="unread-dot" title="Unread"></span>{% endif %}</div>
+            <p>{{ notification.details }}</p>
+            <div class="notification-meta"><span><i class="fa fa-user"></i> {{ notification.actor.get_full_name|default:notification.actor.username|default:'System' }}</span><time>{{ notification.created_at|date:"M j, Y · H:i" }}</time></div>
+        </div>
+        {% if not notification.is_read %}<form method="post" action="{% url 'mark_notification_read' notification.id %}">{% csrf_token %}<button class="icon-action notification-read" type="submit" title="Mark as read"><i class="fa fa-check"></i></button></form>{% elif notification.link %}<a class="icon-action notification-read" href="{{ notification.link }}" title="Open related page"><i class="fa fa-arrow-up-right-from-square"></i></a>{% endif %}
+    </article>
+    {% empty %}
+    <div class="empty-panel notification-empty"><i class="fa fa-bell-slash"></i><h2>You’re all caught up</h2><p>Management changes will appear here with the user who made them.</p></div>
+    {% endfor %}
+</section>
+{% endblock %}

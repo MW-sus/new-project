@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% block title %}Receipt · {{ booking.guest }}{% endblock %}
+{% block content %}
+<div class="page-header no-print"><div><p class="eyebrow">Guest billing</p><h1>Stay receipt</h1></div><button class="primary-btn" type="button" onclick="window.print()"><i class="fa fa-print"></i> Print receipt</button></div>
+<article class="receipt">
+    <header class="receipt-header"><div><span class="brand-mark"><i class="fa-solid fa-mountain-sun"></i></span><div><h1>Blue Hill Hotel</h1><p>Guest folio / receipt</p></div></div><div class="receipt-number"><span>Receipt</span><strong>#{{ booking.id|stringformat:"05d" }}</strong><small>Issued {{ today|default:booking.actual_check_out_date|default:booking.check_out_date }}</small></div></header>
+    <section class="receipt-guest"><div><span>Guest</span><strong>{{ booking.guest }}</strong><small>{{ booking.guest.phone_number|default:'-' }}</small></div><div><span>Room</span><strong>{{ booking.room.name }} · {{ booking.room.type }}</strong><small>{{ booking.check_in_date }} – {% if booking.actual_check_out_date %}{{ booking.actual_check_out_date }}{% else %}{{ booking.check_out_date }}{% endif %}</small></div></section>
+    <div class="table-wrap"><table><thead><tr><th>Description</th><th>Qty</th><th>Rate</th><th class="amount-cell">Amount</th></tr></thead><tbody><tr><td>Room {{ booking.room.name }} accommodation</td><td>{{ booking.billed_nights }} night{{ booking.billed_nights|pluralize }}</td><td>{{ booking.nightly_rate }}</td><td class="amount-cell">{{ booking.total_amount }}</td></tr></tbody></table></div>
+    <section class="receipt-totals"><div><span>Stay total</span><strong>{{ booking.total_amount|floatformat:2 }}</strong></div><div><span>Payments recorded</span><strong>{{ paid|floatformat:2 }}</strong></div><div class="balance-row"><span>Balance due</span><strong>{{ balance|floatformat:2 }}</strong></div></section>
+    <footer class="receipt-footer"><p>Thank you for staying with us.</p><small>Payments are reflected when recorded as income and linked to this booking in Accounting.</small></footer>
+</article>
+{% endblock %}

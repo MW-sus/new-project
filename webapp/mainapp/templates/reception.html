@@ -1,0 +1,92 @@
+{% extends 'base.html' %} {% block content %}
+<div class="page-header">
+  <div>
+    <p class="eyebrow">Front desk</p>
+    <h1>Room operations</h1>
+    <p class="subheading">Room availability and current stays at a glance.</p>
+  </div>
+  <button type="button" onclick="openPopup()" class="primary-btn">
+    <i class="fa fa-plus"></i>Add room
+  </button>
+</div>
+<section class="metrics-grid room-summary">
+  <article class="metric-card">
+    <span class="metric-icon blue"><i class="fa fa-bed"></i></span>
+    <div>
+      <p>Total rooms</p>
+      <strong>{{ rooms|length }}</strong>
+    </div>
+  </article>
+  <article class="metric-card">
+    <span class="metric-icon green"><i class="fa fa-door-open"></i></span>
+    <div>
+      <p>Available</p>
+      <strong>{{ available_count }}</strong>
+    </div>
+  </article>
+  <article class="metric-card">
+    <span class="metric-icon amber"><i class="fa fa-user-check"></i></span>
+    <div>
+      <p>Occupied</p>
+      <strong>{{ occupied_count }}</strong>
+    </div>
+  </article>
+</section>
+<section class="panel room-panel">
+  <div class="panel-header">
+    <div>
+      <p class="eyebrow">Property</p>
+      <h2>All rooms</h2>
+    </div>
+    <div class="legend">
+      <span><i class="legend-dot available-dot"></i>Available</span
+      ><span><i class="legend-dot occupied-dot"></i>Occupied</span
+      ><span><i class="legend-dot maintenance-dot"></i>Maintenance</span>
+    </div>
+  </div>
+  <div class="room-grid">
+    {% for room in rooms %}
+    <a
+      class="room-card {% if room.active_bookings %}room-occupied{% elif room.state == 'maintenance' %}room-maintenance{% else %}room-available{% endif %}"
+      href="{% url 'room_detail' room.id %}"
+    >
+      <span class="room-card-top"
+        ><strong>Room {{ room.name }}</strong
+        ><i class="fa fa-arrow-up-right-from-square"></i
+      ></span>
+      <span class="room-type">{{ room.type.name }}</span
+      ><span class="room-price"
+        >{{ room.type.price_per_night }} <small>/ night</small></span
+      >
+      {% if room.active_bookings %}<span class="room-guest"
+        ><i class="fa fa-user"></i>{{ room.active_bookings.0.guest }}</span
+      ><span class="room-state-label">Occupied · View stay</span> {% elif room.state == 'occupied' %}
+      <span class="room-state-label"
+        >Occupied · Stay record unavailable</span
+      >
+      {% elif room.state == 'maintenance' %}<span class="room-state-label"
+        >Maintenance</span
+      >
+      {% else %}<span class="room-state-label">Available</span>{% endif %}
+    </a>
+    {% empty %}
+    <p class="empty-state">No rooms added yet.</p>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %} {% block popup %}
+<div class="popup {% if room_form.errors %}is-open{% endif %}">
+  <form method="post" class="popupform">
+    <button type="button" onclick="closepopup()" class="popup-close">
+      <i class="fa fa-xmark"></i>
+    </button>
+    <h2>Add room</h2>
+    {% csrf_token %}{{ room_form.as_p }}<button
+      class="primary-btn"
+      type="submit"
+    >
+      Save room
+    </button>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,522 @@
+{% extends 'base.html' %} 
+{% block content %} 
+{% load static %}
+{% if show_booking %}
+<style>
+      :root {
+        --bg: #f3f5f7;
+        --panel: #ffffff;
+        --ink: #14222e;
+        --muted: #5d6b78;
+        --line: #dde3e8;
+        --weekend: #f6f8fa;
+        --today: #e6f1fb;
+        --todayline: #2b7bd0;
+        --inhouse: #1f7a6d;
+        --arrive: #2b6cb0;
+        --depart: #8a96a1;
+        --maint: #c98a1b;
+        --bartext: #ffffff;
+        --head: #eaeef2;
+        color-scheme: light;
+        box-sizing: border-box;
+        padding-top: env(safe-area-inset-top, 0px);
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+      }
+      @media (prefers-color-scheme: light) {
+        :root:not([data-theme="light"]) {
+          --bg: #0f171e;
+          --panel: #16212a;
+          --ink: #e6edf3;
+          --muted: #93a1ae;
+          --line: #27343f;
+          --weekend: #1a2630;
+          --today: #16324d;
+          --todayline: #5aa6ee;
+          --inhouse: #2a9c8b;
+          --arrive: #4a8fdb;
+          --depart: #4d5a65;
+          --maint: #d79b2c;
+          --head: #1c2934;
+          color-scheme: dark;
+        }
+      }
+      :root[data-theme="dark"] {
+        --bg: #0f171e;
+        --panel: #16212a;
+        --ink: #e6edf3;
+        --muted: #93a1ae;
+        --line: #27343f;
+        --weekend: #1a2630;
+        --today: #16324d;
+        --todayline: #5aa6ee;
+        --inhouse: #2a9c8b;
+        --arrive: #4a8fdb;
+        --depart: #4d5a65;
+        --maint: #d79b2c;
+        --head: #1c2934;
+        color-scheme: dark;
+      }
+      html {
+        scroll-padding-top: env(safe-area-inset-top, 0px);
+        height: 100%;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        height: 100%;
+        background: var(--bg);
+        color: var(--ink);
+        font:
+          14px/1.4 "Schibsted Grotesk",
+          system-ui,
+          -apple-system,
+          "Segoe UI",
+          Roboto,
+          sans-serif;
+      }
+      .app {
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        padding: 16px;
+        gap: 12px;
+        max-width: 1280px;
+        margin: 0 auto;
+        background: #FFFFFC;
+        border: 1px solid rgba(61, 61, 61, 0.156);
+        border-radius: 15px;
+        box-shadow: 0px 1px 10px rgba(159, 159, 159, 0.178);
+      }
+      .bar-top {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+      }
+      h1 {
+        font-size: 20px;
+        font-weight: 700;
+        margin: 0;
+        letter-spacing: -0.01em;
+        color: #1f1f1f;
+      }
+      .week {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      .range {
+        font-size: 16px;
+        font-weight: 600;
+        min-width: 150px;
+        text-align: center;
+      }
+      .badge {
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--todayline);
+        background: var(--today);
+        padding: 2px 8px;
+        border-radius: 99px;
+        visibility: hidden;
+      }
+      .badge.on {
+        visibility: visible;
+      }
+      button {
+        font: inherit;
+        color: var(--ink);
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 7px 12px;
+        cursor: pointer;
+        font-weight: 500;
+      }
+      button:hover {
+        border-color: var(--muted);
+      }
+      button:focus-visible {
+        outline: 2px solid var(--todayline);
+        outline-offset: 2px;
+      }
+      button.icon {
+        width: 38px;
+        padding: 7px 0;
+        font-size: 18px;
+        line-height: 1;
+      }
+      .legend {
+        display: flex;
+        gap: 14px;
+        flex-wrap: wrap;
+        color: var(--muted);
+        font-size: 12.5px;
+      }
+      .legend i {
+        display: inline-block;
+        width: 12px;
+        height: 12px;
+        border-radius: 3px;
+        margin-right: 6px;
+        vertical-align: -2px;
+      }
+      .scroller {
+        flex: 1;
+        min-height: 0;
+        overflow: auto;
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+      }
+      .tbl {
+        --tc: 132px repeat(7, minmax(96px, 1fr));
+        min-width: 810px;
+      }
+      .row {
+        display: grid;
+        grid-template-columns: var(--tc);
+        position: relative;
+      }
+      .row > * {
+        min-height: 0;
+      }
+      .hd {
+        position: sticky;
+        top: 0;
+        z-index: 5;
+        background: var(--head);
+      }
+      .hd .c {
+        padding: 8px 6px;
+        text-align: center;
+        border-left: 1px solid var(--line);
+        border-bottom: 1px solid var(--line);
+        grid-row: 1;
+      }
+      .hd .c b {
+        display: block;
+        font-size: 17px;
+        font-weight: 700;
+        line-height: 1.1;
+      }
+      .hd .c span {
+        font-size: 12px;
+        color: var(--muted);
+      }
+      .hd .c.today {
+        background: var(--today);
+        box-shadow: inset 0 -3px 0 var(--todayline);
+      }
+      .hd .c.today span {
+        color: var(--todayline);
+        font-weight: 600;
+      }
+      .hd .rm,
+      .rm {
+        position: sticky;
+        left: 0;
+        z-index: 4;
+        background: var(--panel);
+        border-bottom: 1px solid var(--line);
+        padding: 0 10px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        grid-row: 1;
+        grid-column: 1;
+      }
+      .hd .rm {
+        background: var(--head);
+        justify-content: flex-end;
+        padding-bottom: 8px;
+        font-weight: 600;
+        z-index: 6;
+      }
+      .rm b {
+        font-size: 15px;
+        font-weight: 700;
+      }
+      .rm small {
+        color: var(--muted);
+        font-size: 12px;
+      }
+      .row.room {
+        height: 46px;
+      }
+      .cell {
+        grid-row: 1;
+        border-left: 1px solid var(--line);
+        border-bottom: 1px solid var(--line);
+      }
+      .cell.we {
+        background: var(--weekend);
+      }
+      .cell.today {
+        background: var(--today);
+      }
+      .floor {
+        display: block;
+        padding: 5px 10px;
+        background: var(--head);
+        font-size: 12.5px;
+        font-weight: 600;
+        color: var(--muted);
+        border-bottom: 1px solid var(--line);
+        position: sticky;
+        left: 0;
+      }
+      .stay {
+        grid-row: 1;
+        z-index: 2;
+        margin: 6px 3px;
+        border-radius: 6px;
+        padding: 0 8px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        color: var(--bartext);
+        font-weight: 500;
+        font-size: 13px;
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+        min-width: 0;
+      }
+      .stay span {
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .stay.inhouse {
+        background: var(--inhouse);
+      }
+      .stay.arrive {
+        background: var(--arrive);
+      }
+      .stay.depart {
+        background: var(--depart);
+      }
+      .stay.maint {
+        background: repeating-linear-gradient(
+          135deg,
+          var(--maint) 0 8px,
+          color-mix(in srgb, var(--maint) 70%, #000) 8px 16px
+        );
+      }
+      .stay.cl {
+        border-top-left-radius: 0;
+        border-bottom-left-radius: 0;
+        margin-left: 0;
+      }
+      .stay.cr {
+        border-top-right-radius: 0;
+        border-bottom-right-radius: 0;
+        margin-right: 0;
+      }
+      .foot .rm {
+        font-size: 12.5px;
+        font-weight: 600;
+        color: var(--muted);
+        position: sticky;
+        bottom: 0;
+      }
+      .foot .cell {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 600;
+        min-height: 40px;
+        border-bottom: 0;
+      }
+      .foot .small {
+        font-size: 11.5px;
+        color: var(--muted);
+        font-weight: 500;
+        margin-left: 4px;
+      }
+      .tip {
+        position: fixed;
+        z-index: 20;
+        pointer-events: none;
+        background: var(--ink);
+        color: var(--bg);
+        padding: 6px 10px;
+        border-radius: 6px;
+        font-size: 12.5px;
+        display: none;
+        max-width: 260px;
+      }
+      @media (max-width: 600px) {
+        .app {
+          padding: 10px;
+        }
+        h1 {
+          font-size: 18px;
+        }
+      }
+    
+      h2{
+        color: #262626;
+      }
+    </style>
+
+<div class="page-header">
+  <div>
+    <p class="eyebrow">Front desk</p>
+    {{ today }}
+    <h1>Reservations</h1>
+    <p class="subheading">
+      Create stays, manage check-ins, and print guest receipts.
+    </p>
+  </div>
+</div>
+<div class="split-layout">
+  <section class="panel">
+    <div class="panel-header"><h2>New reservation</h2></div>
+    <form method="post" class="hotel-form">
+      {% csrf_token %}{{ booking_form.as_p }}<button
+        class="primary-btn"
+        type="submit"
+      >
+        Create booking
+      </button>
+    </form>
+  </section>
+
+  <section>
+    <div class="app">
+      <div class="bar-top">
+        <h1>Front desk</h1>
+        <div class="week">
+          <button class="icon" id="prev" aria-label="Previous week">‹</button>
+          <div class="range" id="range" aria-live="polite"></div>
+          <button class="icon" id="next" aria-label="Next week">›</button>
+          <button id="today">This week</button>
+          <span class="badge" id="badge">Current week</span>
+        </div>
+      </div>
+      <div class="legend">
+        <span><i style="background: var(--inhouse)"></i>In house</span>
+        <span><i style="background: var(--arrive)"></i>Upcoming</span>
+        <span><i style="background: var(--depart)"></i>Checked out</span>
+        <span><i style="background: var(--maint)"></i>Out of service</span>
+      </div>
+      <div class="scroller"><div class="tbl" id="tbl"></div></div>
+    </div>
+    <div class="tip" id="tip"></div>
+    <script src="{% static 'js/grid.js' %}"></script>
+  </section>
+
+  <section class="panel col-span-2">
+    <div class="panel-header"><h2>All reservations</h2></div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Guest / room</th>
+            <th>Stay</th>
+            <th>Rate</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for booking in bookings %}
+          <tr>
+            <td>
+              <strong>{{ booking.guest }}</strong
+              ><small class="table-subtext">Room {{ booking.room }}</small>
+            </td>
+            <td>{{ booking.check_in_date }} – {{ booking.check_out_date }}</td>
+            <td>{{ booking.nightly_rate }} / night</td>
+            <td>
+              <span class="status {{ booking.status }}"
+                >{{ booking.get_status_display }}</span
+              >
+            </td>
+            <td class="action-cell action-cell2">
+              {% if booking.status == 'reserved' %}
+              <form
+                method="post"
+                action="{% url 'check_in_booking' booking.id %}"
+              >
+                {% csrf_token %}<button class="small-btn bg-lime-500" type="submit">
+                  Check in
+                </button>
+              </form>
+              {% endif %} {% if booking.status == 'checked_in' %}
+              <a
+                class="small-btn"
+                href="{% url 'room_detail' booking.room_id %}"
+                >Manage stay</a
+              >{% endif %}
+              <a
+                class="small-btn secondary-btn"
+                href="{% url 'receipt' booking.id %}"
+                >Receipt</a
+              >
+            </td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="5" class="empty-state">No reservations</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+{% else %}
+<div class="page-header">
+  <div>
+    <p class="eyebrow">Guest directory</p>
+    <h1>Manage guests</h1>
+  </div>
+</div>
+<div class="split-layout">
+  <section class="panel">
+    <div class="panel-header"><h2>Add guest</h2></div>
+    <form method="post" class="hotel-form">
+      {% csrf_token %}{{ form.as_p }}<button class="primary-btn" type="submit">
+        Save guest
+      </button>
+    </form>
+  </section>
+  <section class="panel">
+    <div class="panel-header"><h2>Guest records</h2></div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Phone</th>
+            <th>Stay history</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for guest in guests %}
+          <tr>
+            <td>{{ guest }}</td>
+            <td>{{ guest.phone_number|default:'—' }}</td>
+            <td>{{ guest.booking.count }}</td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="3" class="empty-state">No guests yet</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+
+
+{% endif %} 
+{% endblock %}

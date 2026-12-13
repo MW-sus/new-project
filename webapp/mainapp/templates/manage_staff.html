@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+
+    {% block content %}
+            <a href="{% url 'new_employee' %}" onclick="" class="px-3 py-1 bg-sky-700 rounded-xl absolute right-3.75 shadow-xl shadow-slate-700/50 text-sky-200">add employee <i class="fa fa-plus"></i></a>
+            <table class="mt-20">
+                <thead>
+                    <td class="bg-sky-400 rounded-tl-2xl">NAME</td>
+                    <td class="bg-sky-400">EMAIL ADDRESS</td>
+                    <td class="bg-sky-400">FIELD</td>
+                    <td class="bg-sky-400">EDIT</td>
+                    <td class="bg-sky-400 rounded-tr-2xl">DISABLE</td>
+                </thead>
+                {% for employee in employees %}
+                    <tr>
+                        <td class="name_col">{{ employee.name.username }}</td>
+                        <td class="email_col">{{ employee.name.email }}</td>
+                        <td class="field_col">{{ employee.field }}</td>
+                        <td>
+                            <button class="bg-green-500 rounded-xl  shadow-xl px-3 py-1 shadow-slate-700/20">edit</button>
+                        </td>
+                        <td>
+                            <button class="bg-red-500/70 rounded-xl shadow-xl px-3 py-1 shadow-slate-700/20">disable</button>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </table>
+            
+        
+    {% endblock %}

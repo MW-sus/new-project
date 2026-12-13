@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="page-header"><div><p class="eyebrow">Overview</p><h1>Welcome back</h1></div><a class="primary-btn" href="{% url 'bookings' %}"><i class="fa fa-plus"></i> New booking</a></div>
+<section class="metrics-grid">
+<article class="metric-card"><span class="metric-icon blue"><i class="fa fa-bed"></i></span><div><p>Total rooms</p><strong>{{ room_count }}</strong></div></article>
+<article class="metric-card"><span class="metric-icon green"><i class="fa fa-door-open"></i></span><div><p>Available</p><strong>{{ available_count }}</strong></div></article>
+<article class="metric-card"><span class="metric-icon amber"><i class="fa fa-users"></i></span><div><p>Guests</p><strong>{{ guest_count }}</strong></div></article>
+<article class="metric-card"><span class="metric-icon purple"><i class="fa fa-calendar-check"></i></span><div><p>Active bookings</p><strong>{{ booking_count }}</strong></div></article>
+</section>
+<section class="panel"><div class="panel-header"><div><p class="eyebrow">Live activity</p><h2>Recent reservations</h2></div><a href="{% url 'bookings' %}">View all</a></div>
+    <div class="table-wrap">
+        <table>
+            <thead><tr><th>Guest</th><th>Room</th><th>Check in</th><th>Check out</th><th>Status</th></tr></thead>
+            <tbody>{% for booking in recent_bookings %}<tr><td>{{ booking.guest }}</td><td>{{ booking.room }}</td><td>{{ booking.check_in_date }}</td><td>{{ booking.check_out_date }}</td><td><span class="status {{ booking.status }}">{{ booking.get_status_display }}</span></td></tr>{% empty %}<tr><td colspan="5" class="empty-state">No reservations yet</td></tr>{% endfor %}</tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

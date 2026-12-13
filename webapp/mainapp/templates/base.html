@@ -1,0 +1,51 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Blue Hill Hotel{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'css/global.css' %}">
+    <link rel="stylesheet" href="{% static 'dist/style.css' %}">
+    <link rel="stylesheet" href="{% static 'css/fontawesome-free-7.3.1-web/css/all.css' %}">
+    <link rel="stylesheet" href="{% static 'css/fontawesome-free-7.3.1-web/css/all.min.css' %}">
+</head>
+<body data-today="{{ today|date:'Y-m-d' }}" data-api="{% url 'grid_data' %}">
+    <aside id="side-bar">
+        <a class="brand-link" href="{% url 'dashboard' %}">
+            <span class="brand-mark"><i class="fa-solid fa-mountain-sun"></i></span>
+            <span><strong>Blue Hill</strong><small>HOTEL MANAGEMENT</small></span>
+        </a>
+        <nav class="sidebar-nav" aria-label="Main navigation">
+            <p class="nav-caption">WORKSPACE</p>
+            <a class="nav-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}" href="{% url 'dashboard' %}"><i class="fa-solid fa-house"></i><span>Overview</span></a>
+            <a class="nav-link {% if request.resolver_match.url_name == 'bookings' %}active{% endif %}" href="{% url 'bookings' %}"><i class="fa-regular fa-calendar-check"></i><span>Reservations</span></a>
+            <a class="nav-link {% if request.resolver_match.url_name == 'reception' or request.resolver_match.url_name == 'room_detail' %}active{% endif %}" href="{% url 'reception' %}"><i class="fa-solid fa-bed"></i><span>Rooms</span></a>
+            <a class="nav-link {% if request.resolver_match.url_name == 'room_types' %}active{% endif %}" href="{% url 'room_types' %}"><i class="fa-solid fa-tags"></i><span>Room type rates</span></a>
+            <a class="nav-link {% if request.resolver_match.url_name == 'manage_guest' %}active{% endif %}" href="{% url 'manage_guest' %}"><i class="fa-solid fa-users"></i><span>Guests</span></a>
+            <a class="nav-link {% if request.resolver_match.url_name == 'restaurant' %}active{% endif %}" href="{% url 'restaurant' %}"><i class="fa-solid fa-utensils"></i><span>Restaurant</span></a>
+            <p class="nav-caption">MANAGEMENT</p>
+            <a class="nav-link {% if request.resolver_match.url_name == 'accounting' %}active{% endif %}" href="{% url 'accounting' %}"><i class="fa-solid fa-chart-pie"></i><span>Accounting</span></a>
+            {% if is_management_authority %}
+            <a class="nav-link {% if request.resolver_match.url_name == 'notifications' %}active{% endif %}" href="{% url 'notifications' %}"><i class="fa-solid fa-bell"></i><span>Notifications{% if unread_notification_count %}<b class="nav-badge">{{ unread_notification_count }}</b>{% endif %}</span></a>
+            <a class="nav-link {% if request.resolver_match.url_name == 'manage_staff' %}active{% endif %}" href="{% url 'manage_staff' %}"><i class="fa-solid fa-user-tie"></i><span>Staff</span></a>
+            <a class="nav-link {% if request.resolver_match.url_name == 'manager' %}active{% endif %}" href="{% url 'manager' %}"><i class="fa-solid fa-screwdriver-wrench"></i><span>Management console</span></a>
+            {% endif %}
+            <a class="nav-link {% if request.resolver_match.url_name == 'ceo' %}active{% endif %}" href="{% url 'ceo' %}"><i class="fa-solid fa-chart-line"></i><span>Executive view</span></a>
+        </nav>
+        <div class="sidebar-bottom">
+            <div class="signed-in"><span class="avatar">{{ request.user.username|slice:":1"|upper }}</span><span><strong>{{ request.user.username }}</strong><small>Signed in</small></span></div>
+            <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="nav-link logout-link" type="submit"><i class="fa-solid fa-arrow-right-from-bracket"></i><span>Log out</span></button></form>
+        </div>
+    </aside>
+    <main id="main">
+        {% if messages %}<div class="messages">{% for message in messages %}<div class="message {{ message.tags }}">{{ message }}</div>{% endfor %}</div>{% endif %}
+        {% block content %}{% endblock %}
+    </main>
+    {% block popup %}{% endblock %}
+    <script>
+    function openPopup() { var container = document.querySelector(".popup"); if (container) container.classList.add("is-open"); }
+    function closepopup() { var container = document.querySelector(".popup"); if (container) container.classList.remove("is-open"); }
+    </script>
+</body>
+</html>

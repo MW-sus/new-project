@@ -1,0 +1,85 @@
+{% extends 'base.html' %}
+{% block title %}Restaurant &amp; kitchen · Blue Hill Hotel{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div><p class="eyebrow">Food &amp; beverage</p><h1>Restaurant &amp; kitchen</h1><p class="subheading">Take orders, keep the kitchen queue moving, and manage today’s menu.</p></div>
+</div>
+<section class="metrics-grid kitchen-metrics">
+    <article class="metric-card"><span class="metric-icon amber"><i class="fa fa-bell-concierge"></i></span><div><p>Active kitchen tickets</p><strong>{{ active_orders|length }}</strong></div></article>
+    <article class="metric-card"><span class="metric-icon green"><i class="fa fa-utensils"></i></span><div><p>Available menu items</p><strong>{{ available_items|length }}</strong></div></article>
+    <article class="metric-card"><span class="metric-icon blue"><i class="fa fa-circle-check"></i></span><div><p>Served today</p><strong>{{ served_today_count }}</strong></div></article>
+</section>
+
+<div class="restaurant-layout">
+    <div class="restaurant-primary">
+        <section class="panel order-entry-panel">
+            <div class="panel-header"><div><p class="eyebrow">Service</p><h2>Start an order</h2></div><span class="order-kicker"><i class="fa fa-receipt"></i> Kitchen ticket</span></div>
+            <form method="post" class="hotel-form order-form">
+                {% csrf_token %}
+                <div class="order-meta-grid">{{ order_form.as_p }}</div>
+                <div class="order-items-heading"><div><h3>Order items</h3><p>Select a menu item and quantity for each line.</p></div><span>{{ available_items|length }} items available</span></div>
+                {{ item_formset.management_form }}
+                {% if item_formset.non_form_errors %}<div class="form-errors">{{ item_formset.non_form_errors }}</div>{% endif %}
+                <div class="order-lines">
+                    {% for line_form in item_formset %}
+                    <div class="order-line">
+                        {% for hidden in line_form.hidden_fields %}{{ hidden }}{% endfor %}
+                        <div>{{ line_form.menu_item.label_tag }}{{ line_form.menu_item }}{{ line_form.menu_item.errors }}</div>
+                        <div>{{ line_form.quantity.label_tag }}{{ line_form.quantity }}{{ line_form.quantity.errors }}</div>
+                    </div>
+                    {% endfor %}
+                </div>
+                <button class="primary-btn" type="submit"><i class="fa fa-paper-plane"></i> Send to kitchen</button>
+            </form>
+        </section>
+
+        <section class="kitchen-queue">
+            <div class="section-heading"><div><p class="eyebrow">Kitchen display</p><h2>Order queue</h2></div><span class="queue-live"><i></i> Live queue</span></div>
+            <div class="kitchen-columns">
+                {% for column in kitchen_columns %}
+                <section class="kitchen-column">
+                    <header><h3>{{ column.label }}</h3><span>{{ column.count }}</span></header>
+                    {% if column.count %}
+                    {% for order in active_orders %}{% if order.status == column.status %}
+                        <article class="ticket-card">
+                            <div class="ticket-head"><strong>#{{ order.id|stringformat:"03d" }}</strong><time>{{ order.placed_at|date:"H:i" }}</time></div>
+                            <div class="ticket-customer"><strong>{{ order.guest_name }}</strong>{% if order.room %}<span>Room {{ order.room.name }}</span>{% endif %}</div>
+                            <ul class="ticket-items">{% for line in order.items.all %}<li><strong>{{ line.quantity }}x</strong><span>{{ line.menu_item.name }}</span></li>{% endfor %}</ul>
+                            {% if order.notes %}<p class="ticket-notes"><i class="fa fa-note-sticky"></i> {{ order.notes }}</p>{% endif %}
+                            <div class="ticket-footer"><strong>{{ order.total|floatformat:2 }}</strong>
+                                <form method="post" action="{% url 'update_restaurant_order_status' order.id %}">{% csrf_token %}
+                                    {% if order.status == 'queued' %}<button name="status" value="preparing" class="small-btn" type="submit">Start preparing</button><button name="status" value="cancelled" class="icon-action danger-text" title="Cancel ticket" type="submit"><i class="fa fa-xmark"></i></button>
+                                    {% elif order.status == 'preparing' %}<button name="status" value="ready" class="small-btn" type="submit">Mark ready</button><button name="status" value="cancelled" class="icon-action danger-text" title="Cancel ticket" type="submit"><i class="fa fa-xmark"></i></button>
+                                    {% elif order.status == 'ready' %}<button name="status" value="served" class="small-btn served-btn" type="submit">Mark served</button>{% endif %}
+                                </form>
+                            </div>
+                        </article>
+                    {% endif %}{% endfor %}
+                    {% endif %}
+                    {% if not column.count %}<p class="empty-queue">No {{ column.label|lower }} tickets</p>{% endif %}
+                </section>
+                {% endfor %}
+            </div>
+        </section>
+    </div>
+
+    <aside class="restaurant-sidebar">
+        <section class="panel menu-panel">
+            <div class="panel-header"><div><p class="eyebrow">Menu</p><h2>Available items</h2></div><span class="menu-count">{{ available_items|length }}</span></div>
+            <div class="menu-list">
+                {% for item in menu_items %}
+                <article class="menu-item {% if not item.is_available %}unavailable{% endif %}">
+                    <div><span class="menu-category">{{ item.get_category_display }}</span><strong>{{ item.name }}</strong><small>{{ item.price|floatformat:2 }}</small></div>
+                    <form method="post" action="{% url 'toggle_restaurant_menu_item' item.id %}">{% csrf_token %}<button class="availability-toggle" type="submit" title="{% if item.is_available %}Mark unavailable{% else %}Mark available{% endif %}"><i class="fa {% if item.is_available %}fa-toggle-on{% else %}fa-toggle-off{% endif %}"></i></button></form>
+                </article>
+                {% empty %}<p class="empty-state">No menu items added yet.</p>{% endfor %}
+            </div>
+            <form method="post" class="hotel-form menu-form">{% csrf_token %}<input type="hidden" name="action" value="add_menu_item"><h3>Add menu item</h3>{{ menu_form.as_p }}<button class="secondary-btn" type="submit"><i class="fa fa-plus"></i> Add to menu</button></form>
+        </section>
+        <section class="panel completed-panel">
+            <div class="panel-header"><div><p class="eyebrow">Recently closed</p><h2>Served &amp; cancelled</h2></div></div>
+            {% for order in completed_orders %}<div class="completed-order"><div><strong>#{{ order.id|stringformat:"03d" }} · {{ order.guest_name }}</strong><small>{{ order.placed_at|date:"M j, H:i" }}</small></div><span class="status {{ order.status }}">{{ order.get_status_display }}</span></div>{% empty %}<p class="empty-state">No completed tickets yet.</p>{% endfor %}
+        </section>
+    </aside>
+</div>
+{% endblock %}

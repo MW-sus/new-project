@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+    {% block content %}
+        <div class="bg-slate-800/10 p-4 rounded-2xl pl-14 py-20 w-100 h-full">
+            <form action="" method="post" class="">
+                <legend class="text-gray-900/70 font-extrabold text-xl mb-10">Add a new Employee</legend>
+                {% csrf_token %}
+                <fieldset class="pl-5">
+                    <h3>Employee Name</h3>
+                    {% for error in form.name.errors %}
+                        <p style="color: red;">{{ error }}</p>
+                    {% endfor %}
+                    {{ form.name }} 
+                    <h3>Employee Field</h3>
+                    {% for error in form.field.errors %}
+                        <p style="color: red;">{{ error }}</p>
+                    {% endfor %}
+                    {{ form.field }}
+                </fieldset>
+                <button type="" class="bg-red-400 ml-5 px-3 py-1 rounded-xl hover:bg-red-500 transition-all shadow-xl shadow-gray-700/10 hover:shadow-gray-700/40">Cancel</button>
+                <button type="submit" class="bg-green-400 ml-10 px-3 py-1 rounded-xl hover:bg-green-500 transition-all shadow-xl shadow-gray-700/10 hover:shadow-gray-700/40">Create</button>
+            </form>
+        </div>
+         
+    <style>
+        select{
+            padding-left: 20px;
+            padding-right: 20px;
+            padding-top: 5px;
+            padding-bottom: 5px;
+            border-radius: 10px;
+            appearance: none;
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            outline: rgba(0, 0, 255, 0.303) 1px solid;
+            background-color: rgb(254, 254, 254);
+            margin-bottom: 20px;
+            width: 250px;
+        }
+        option{
+            outline: none;
+            border-top: blue solid 1px;
+            border-bottom: blue solid 1px;
+        }
+        
+    </style>
+    {% endblock %}
+
+   

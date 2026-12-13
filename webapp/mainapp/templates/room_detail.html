@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% block title %}Room {{ room.name }} · Blue Hill Hotel{% endblock %}
+{% block content %}
+<div class="page-header"><div><p class="eyebrow"><a href="{% url 'reception' %}">Rooms</a> / Room {{ room.name }}</p><h1>Room {{ room.name }}</h1><p class="subheading">{{ room.type.name }} · {{ room.type.price_per_night }} per night</p></div><a class="secondary-btn small-btn" href="{% url 'reception' %}"><i class="fa fa-arrow-left"></i> All rooms</a></div>
+{% if current_booking %}
+<div class="stay-layout">
+    <section class="panel stay-card">
+        <div class="panel-header"><div><p class="eyebrow">Currently staying</p><h2>{{ current_booking.guest }}</h2></div><span class="status checked_in">Checked in</span></div>
+        <div class="stay-details">
+            <div><span>Guest phone</span><strong>{{ current_booking.guest.phone_number|default:'Not provided' }}</strong></div>
+            <div><span>Check-in</span><strong>{{ current_booking.check_in_date }}</strong></div>
+            <div><span>Scheduled check-out</span><strong>{{ current_booking.check_out_date }}</strong></div>
+            <div><span>Nightly rate</span><strong>{{ current_booking.nightly_rate }}</strong></div>
+            <div><span>Current estimate</span><strong>{{ current_booking.total_amount }}</strong></div>
+        </div>
+        <div class="stay-actions">
+            <form method="post" action="{% url 'extend_booking' current_booking.id %}" class="inline-action">{% csrf_token %}<label for="extend-date">Extend check-out to</label><input id="extend-date" type="date" name="check_out_date" min="{{ current_booking.check_out_date|date:'Y-m-d' }}" required><button class="small-btn" type="submit">Extend stay</button></form>
+            <form method="post" action="{% url 'check_out_booking' current_booking.id %}" class="inline-action checkout-action">{% csrf_token %}<label for="checkout-date">Actual check-out</label><input id="checkout-date" type="date" name="actual_check_out_date" value="{{ today|date:'Y-m-d' }}" min="{{ current_booking.check_in_date|date:'Y-m-d' }}" required><button class="danger-btn" type="submit">Check out guest</button></form>
+        </div>
+        <div class="stay-footer"><a class="small-btn secondary-btn" href="{% url 'receipt' current_booking.id %}"><i class="fa fa-receipt"></i> View receipt</a></div>
+    </section>
+</div>
+{% elif room.state == 'maintenance' %}
+<section class="panel empty-panel"><i class="fa fa-screwdriver-wrench"></i><h2>Room under maintenance</h2><p>This room is not available for reservations.</p></section>
+{% elif room.state == 'occupied' %}
+<section class="panel empty-panel"><i class="fa fa-user-slash"></i><h2>Room marked occupied</h2><p>There is no active check-in record associated with this room.</p></section>
+{% else %}
+<section class="panel empty-panel"><i class="fa fa-door-open"></i><h2>No guest checked in</h2><p>This room is currently available for a stay.</p><a class="primary-btn" href="{% url 'bookings' %}">Create reservation</a></section>
+{% endif %}
+<section class="panel rate-panel"><div class="panel-header"><div><p class="eyebrow">Room pricing</p><h2>{{ room.type.name }} rate</h2></div><a class="small-btn secondary-btn" href="{% url 'room_types' %}">Manage room type rates</a></div><p class="room-type-rate-note">All {{ room.type.name }} rooms use this rate: <strong>{{ room.type.price_per_night }} per night</strong></p></section>
+<section class="panel history-panel"><div class="panel-header"><div><p class="eyebrow">Room record</p><h2>Stay history</h2></div></div><div class="table-wrap"><table><thead><tr><th>Guest</th><th>Stay dates</th><th>Status</th><th></th></tr></thead><tbody>{% for booking in history %}<tr><td>{{ booking.guest }}</td><td>{{ booking.check_in_date }} – {% if booking.actual_check_out_date %}{{ booking.actual_check_out_date }}{% else %}{{ booking.check_out_date }}{% endif %}</td><td>{{ booking.get_status_display }}</td><td><a class="small-btn secondary-btn" href="{% url 'receipt' booking.id %}">Receipt</a></td></tr>{% empty %}<tr><td colspan="4" class="empty-state">No stays recorded for this room.</td></tr>{% endfor %}</tbody></table></div></section>
+{% endblock %}

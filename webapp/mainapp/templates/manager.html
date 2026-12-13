@@ -1,0 +1,6 @@
+{% extends 'base.html' %}
+    {% block content %}
+        {% for employee in employees %}
+            <div>{{ employee.name }}: {{ employee.field }}</div>
+        {% endfor %}
+    {% endblock %}

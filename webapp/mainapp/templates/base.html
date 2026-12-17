@@ -34,7 +34,7 @@
             <a class="nav-link {% if request.resolver_match.url_name == 'ceo' %}active{% endif %}" href="{% url 'ceo' %}"><i class="fa-solid fa-chart-line"></i><span>Executive view</span></a>
         </nav>
         <div class="sidebar-bottom">
-            <div class="signed-in"><span class="avatar">{{ request.user.username|slice:":1"|upper }}</span><span><strong>{{ request.user.username }}</strong><small>Signed in</small></span></div>
+            <div class="signed-in"><span class="avatar">{{ request.user.username|slice:":1"|upper }}</span><span><strong>{{ request.user.username }}</strong><small>{{ request.user.employee.field }}</small></span></div>
             <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="nav-link logout-link" type="submit"><i class="fa-solid fa-arrow-right-from-bracket"></i><span>Log out</span></button></form>
         </div>
     </aside>

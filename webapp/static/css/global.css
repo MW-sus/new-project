@@ -362,7 +362,7 @@ body {
   font-size: 12px;
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  text-align: center;
+  /* text-align: center; */
 }
 #main td,
 #main th {
@@ -765,8 +765,11 @@ body {
   width: 100%;
   overflow-x: auto;
 }
-.table-wrap td {
+/* .table-wrap td {
   text-align: center;
+} */
+.table-wrap th {
+  /* text-align: left; */
 }
 .action-cell2 {
   display: flex;
